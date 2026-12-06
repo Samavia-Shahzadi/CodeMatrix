@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeMatrix [Secure]</title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #030712;
+            --panel-bg: rgba(3, 7, 18, 0.85);
+            --neon-green: #00ff66;
+            --neon-cyan: #00f0ff;
+            --neon-pink: #ff0055;
+            --text-main: #e2e8f0;
+            --border-glow: rgba(0, 240, 255, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-glow);
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 102, 0.1);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: var(--neon-green);
+            text-align: center;
+            margin-bottom: 5px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            text-align: center;
+            margin-bottom: 25px;
+            opacity: 0.8;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--neon-cyan);
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-glow);
+            color: var(--text-main);
+            padding: 12px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(0, 255, 102, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: transparent;
+            border: 1px solid;
+            transition: all 0.3s ease;
+            letter-spacing: 1px;
+        }
+
+        .btn-encrypt {
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+        }
+
+        .btn-encrypt:hover {
+            background: var(--neon-green);
+            color: var(--bg-color);
+        }
+
+        .btn-decrypt {
+            color: var(--neon-pink);
+            border-color: var(--neon-pink);
+        }
+
+        .btn-decrypt:hover {
+            background: var(--neon-pink);
+            color: var(--bg-color);
+        }
+
+        .status-bar {
+            margin-top: 20px;
+            font-size: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            color: #64748b;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>CODEMATRIX [SECURE]</h1>
+        <div class="subtitle">// MIL-SPEC CRYPTOGRAPHIC SUITE v4.2</div>
+
+        <div class="form-group">
+            <label for="cipherSelect">SELECT ENCRYPTION PROTOCOL</label>
+            <select id="cipherSelect">
+                <option value="columnar">01. Columnar Transposition</option>
+                <option value="caesar">02. Caesar Cipher</option>
+                <option value="xor">03. XOR Cipher</option>
+                <option value="rot13">04. ROT13 Cipher</option>
+                <option value="hill">05. Hill Matrix Cipher (2x2 & 3x3)</option>
+                <option value="otp">06. One-Time Pad (OTP) Stream</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="inputText">INPUT PAYLOAD / PLAINTEXT</label>
+            <textarea id="inputText" placeholder="Enter text here..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="secretKey">CRYPTOGRAPHIC KEY / VECTOR</label>
+            <input type="text" id="secretKey" placeholder="Enter key (e.g. HACK, 1,5,3,7, or words)">
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-encrypt" onclick="processText('encrypt')">[ ENCRYPT ]</button>
+            <button class="btn-decrypt" onclick="processText('decrypt')">[ DECRYPT ]</button>
+        </div>
+
+        <div class="form-group" style="margin-top: 20px;">
+            <label for="outputText">ENCRYPTED / DECRYPTED OUTPUT STREAM</label>
+            <textarea id="outputText" readonly placeholder="AWAITING EXECUTION..."></textarea>
+        </div>
+
+        <div class="status-bar">
+            <span>STATUS: READY</span>
+            <span>SECURE_LINK: ACTIVE</span>
+        </div>
+    </div>
+
+    <!-- JavaScript Cipher Modules Linking -->
+    <script src="caesar.js"></script>
+    <script src="columnar.js"></script>
+    <script src="xor.js"></script>
+    <script src="rot13.js"></script>
+    <script src="hillCipher.js"></script>
+    <script src="otp.js"></script>
+
+    <!-- Main Controller Script -->
+    <script>
+        function processText(action) {
+            let text = document.getElementById('inputText').value;
+            let key = document.getElementById('secretKey').value || "1,5,3,7";
+            let cipherType = document.getElementById('cipherSelect').value;
+
+            if(!text) {
+                alert("CRITICAL ERROR: Input payload cannot be empty!");
+                return;
+            }
+
+            let output = "";
+            if (cipherType === 'columnar') {
+                output = (action === 'encrypt') ? columnarEncrypt(text, key) : columnarDecrypt(text, key);
+            } else if (cipherType === 'caesar') {
+                let shift = parseInt(key) || 3;
+                output = caesarCipher(text, shift, (action === 'decrypt'));
+            } else if (cipherType === 'xor') {
+                output = (action === 'encrypt') ? xorCipher(text, key) : xorDecrypt(text, key);
+            } else if (cipherType === 'rot13') {
+                output = rot13Cipher(text);
+            } else if (cipherType === 'hill') {
+                output = hillCipher(text, key, (action === 'decrypt'));
+            } else if (cipherType === 'otp') {
+                output = (action === 'encrypt') ? otpEncrypt(text, key) : otpDecrypt(text, key);
+            } else {
+                output = "Cipher function under construction!";
+            }
+
+            document.getElementById('outputText').value = output;
+        }
+    </script>
+</body>
+</html>
